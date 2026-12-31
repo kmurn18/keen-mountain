@@ -120,8 +120,8 @@ export const nightView = () => tex(1024, 1100, (c, w, h) => {
 export function aurora(c, w, h) {
   c.save(); c.globalCompositeOperation = 'lighter'; const r = rng(9);
   for (let b = 0; b < 3; b++) for (let x = 0; x < w; x += 3) {
-    const y = h * (.45 + b * .12) + Math.sin(x / w * 7 + b * 2) * h * .13 + Math.sin(x / w * 17 + b) * h * .04, H = h * (.3 + .12 * Math.sin(x / w * 23 + b * 3)), g = c.createLinearGradient(0, y - H, 0, y);
-    const col = ['70,230,170', '60,200,190', '150,110,220'][b]; g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(.8, `rgba(${col},.22)`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(x, y - H, 3, H);
+    const e = Math.min(1, Math.sin(x / w * Math.PI) * 1.7), y = h * (.56 + b * .12) + Math.sin(x / w * 7 + b * 2) * h * .13 + Math.sin(x / w * 17 + b) * h * .04, H = h * (.3 + .12 * Math.sin(x / w * 23 + b * 3)), g = c.createLinearGradient(0, y - H, 0, y);
+    const col = ['70,230,170', '60,200,190', '150,110,220'][b]; g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(.8, `rgba(${col},${.22 * e * e})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(x, y - H, 3, H);
   }
   c.restore();
 }

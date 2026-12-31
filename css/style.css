@@ -14,7 +14,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:ro
 #snow{pointer-events:none}
 .nav{position:absolute;width:56px;height:56px;padding:10px;border-radius:50%;background:rgba(14,26,31,.42);transition:background .15s}
 .nav:hover{background:rgba(14,26,31,.78)}
-#left{left:12px;top:calc(50% - 28px)}#right{right:12px;top:calc(50% - 28px)}#back{bottom:12px;left:calc(50% - 28px)}
+#left{left:12px;top:calc(63% - 28px)}#right{right:12px;top:calc(63% - 28px)}#back{bottom:12px;left:calc(50% - 28px)}
 #back.onward svg{transform:rotate(180deg)}
 #say{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);margin:0;width:max-content;max-width:min(88%,560px);padding:11px 18px 8px;border-radius:8px;background:rgba(14,26,31,.88);text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;text-wrap:balance}
 #say.on{opacity:1}
@@ -52,7 +52,8 @@ h1{margin:0;font-size:clamp(46px,10vw,116px);line-height:1;letter-spacing:-.01em
 #fade.on{opacity:1}
 @media (max-aspect-ratio:1/1){
   #app{flex-direction:column}
-  #bar{width:auto;flex-direction:column;gap:4px;padding:6px 10px 10px;min-height:0;flex:0 0 clamp(150px,30vh,340px)}
+  #bar{width:auto;flex-direction:column;gap:4px;padding:6px 10px 10px;min-height:0;flex:0 0 clamp(150px,25vh,300px)}
+  #left,#right{top:auto;bottom:12px}
   #tools{grid-auto-flow:column;justify-content:end}
   #items{flex-direction:row;flex-wrap:wrap;align-content:flex-start}
 }
