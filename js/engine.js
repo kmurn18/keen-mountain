@@ -28,7 +28,7 @@ export class Engine {
       vertexShader: QUAD, uniforms: { t: { value: null }, d: { value: new THREE.Vector2() }, cut: { value: 0 } },
       fragmentShader: `uniform sampler2D t; uniform vec2 d; uniform float cut; varying vec2 u;
         void main(){ vec3 s=vec3(0.); float w=0.; for(int i=-7;i<=7;i++){ float k=exp(-float(i*i)/18.); vec3 c=texture2D(t,u+d*float(i)).rgb;
-        if(cut>0.) c=max(c-cut,0.); s+=c*k; w+=k; } gl_FragColor=vec4(s/w,1.); }`,
+        if(cut>0.){ float l=dot(c,vec3(.3,.5,.2)); c*=max(l-cut,0.)/max(l,1e-3); } s+=c*k; w+=k; } gl_FragColor=vec4(s/w,1.); }`,
       depthTest: false, depthWrite: false,
     });
     this.out = new THREE.ShaderMaterial({
@@ -51,13 +51,13 @@ export class Engine {
     });
     const pm = new THREE.PMREMGenerator(r);
     this.env = pm.fromScene(new RoomEnvironment(), .04).texture;
-    this.ray = new THREE.Raycaster();
+    this.ray = new THREE.Raycaster(); this.ray.layers.enableAll();
     this.w = this.h = 0;
   }
 
   resize(w, h) {
     const cap = 2.2e6, dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(cap / (w * h)));
-    const W = Math.max(2, Math.round(w * dpr)), H = Math.max(2, Math.round(h * dpr));
+    const k = this.res || 1, W = Math.max(2, Math.round(w * dpr * k)), H = Math.max(2, Math.round(h * dpr * k));
     if (W === this.w && H === this.h) return;
     this.w = W; this.h = H;
     this.r.setSize(W, H, false);
@@ -129,14 +129,14 @@ export class Engine {
     b.t.value = this.rtA.texture; b.cut.value = 1.15; b.d.value.set(1.6 / this.rtB.width, 0); this.pass(this.blur, this.rtB);
     b.t.value = this.rtB.texture; b.cut.value = 0; b.d.value.set(0, 1.6 / this.rtB.height); this.pass(this.blur, this.rtC);
     const o = this.out.uniforms;
-    o.t.value = this.rtA.texture; o.b.value = this.rtC.texture; o.ex.value = this.room.exposure || 1;
+    o.t.value = this.rtA.texture; o.b.value = this.rtC.texture; o.ex.value = (this.room.exposure || 1) * (this.view.ex || (this.view.close ? 1.42 : 1.22));
     o.scope.value = this.view.scope ? 1 : 0; o.asp.value = this.w / this.h; o.gog.value = this.goggles ? 1 : 0;
     this.pass(this.out, null);
   }
 
   // Ray hits under a point given in 0..1 stage coordinates, nearest first, visible things only.
   hits(x, y) {
-    this.camera.clearViewOffset(); this.camera.updateMatrixWorld();
+    this.camera.clearViewOffset(); this.camera.updateMatrixWorld(); this.room.scene.updateMatrixWorld();
     this.ray.setFromCamera(new THREE.Vector2(x * 2 - 1, 1 - y * 2), this.camera);
     return this.ray.intersectObject(this.room.scene, true).filter(h => {
       for (let o = h.object; o; o = o.parent) if (!o.visible) return false;

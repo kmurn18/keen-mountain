@@ -43,7 +43,7 @@ export const mat = (color, o = {}) => once('m' + color + JSON.stringify(o), () =
 export const wood = (color, rough = .62) => once('w' + color + rough, () => { const m = new THREE.MeshStandardMaterial({ color, map: grain(), roughness: rough }); m.userData.uv = [1.1, .28]; return m; });
 export const planks = (color, n = 8, vary = 40, size = 1.6, rough = .7) => once('p' + color + n + vary + size, () => { const m = new THREE.MeshStandardMaterial({ color, map: plankTex(n, vary), roughness: rough }); m.userData.uv = [size * 1.5, size]; return m; });
 export const stone = (color, k = 5) => once('s' + color + k, () => { const m = new THREE.MeshStandardMaterial({ color, map: speck(k, .16), roughness: .92 }); m.userData.uv = [.7, .7]; return m; });
-export const plaster = color => once('pt' + color, () => { const m = new THREE.MeshStandardMaterial({ color, map: speck(11, .05), roughness: .95 }); m.userData.uv = [1.5, 1.5]; return m; });
+export const plaster = color => once('pt' + color, () => { const m = new THREE.MeshStandardMaterial({ color, map: speck(11, .018), roughness: .95 }); m.userData.uv = [1.5, 1.5]; return m; });
 export const fabric = color => once('f' + color, () => { const m = new THREE.MeshStandardMaterial({ color, map: speck(21, .12), roughness: 1 }); m.userData.uv = [.3, .3]; return m; });
 export const metal = (color, rough = .35) => mat(color, { metalness: .85, roughness: rough });
 export const BRASS = '#c79a4b', IRON = '#3a3c40', STEEL = '#aeb4b8';
@@ -159,9 +159,33 @@ export class Room {
   }
   // Make an object clickable. `in` limits it to some views.
   hot(o, id, act, where) {
-    (o.userData.hots ??= []).push({ id, act, in: where && [].concat(where) }); this.hots[id] = o; return o;
+    (o.userData.hots ??= []).push({ id, act, in: where === 'wide' ? where : where && [].concat(where) }); this.hots[id] = o; return o;
   }
   go(o, view, where) { return this.hot(o, 'to:' + view, () => this.G.go(view), where || 'wide'); }
   on(fn) { this.fns.push(fn); }
   refresh() { for (const f of this.fns) f(this.G.s); }
+}
+
+// ---- Draw-call baking. Sibling meshes that share a material and never change are drawn as one.
+// The originals stay in the scene on layer 1, unseen, so clicks still land on the right object.
+function join(list) {
+  const pos = [], nor = [], uv = [], idx = []; let base = 0; const v = new THREE.Vector3(), N = new THREE.Matrix3();
+  for (const m of list) {
+    m.updateMatrix(); N.getNormalMatrix(m.matrix); const g = m.geometry, p = g.attributes.position, n = g.attributes.normal, t = g.attributes.uv, flip = m.matrix.determinant() < 0;
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrix); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(N).normalize(); nor.push(v.x, v.y, v.z); uv.push(t ? t.getX(i) : 0, t ? t.getY(i) : 0); }
+    const c = g.index ? g.index.count : p.count, at = i => base + (g.index ? g.index.getX(i) : i); for (let i = 0; i < c; i += 3) flip ? idx.push(at(i), at(i + 2), at(i + 1)) : idx.push(at(i), at(i + 1), at(i + 2)); base += p.count;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g;
+}
+// `states` are sample game states; anything that differs between them is left alone.
+export function bake(room, states) {
+  const G = room.G, keep = G.s, sig = new Map(), moving = new Set(), all = []; room.scene.traverse(o => all.push(o));
+  const look = o => { o.updateMatrix(); return o.visible + o.matrix.elements.map(e => e.toFixed(4)).join() + (o.material?.uuid || '') + (o.material?.map?.uuid || ''); };
+  for (const s of states) { G.s = s; room.refresh(); for (const o of all) { const k = look(o); if (sig.has(o) && sig.get(o) !== k) moving.add(o); sig.set(o, k); } }
+  G.s = keep; room.refresh();
+  for (const p of all) {
+    const sets = new Map();
+    for (const m of p.children) { if (!m.isMesh || m.children.length || moving.has(m) || !m.visible || m.userData.hots || m.userData.ghost || m.renderOrder || Array.isArray(m.material) || m.material.transparent || m.material.visible === false) continue; const k = m.material.uuid + m.castShadow + m.receiveShadow; sets.has(k) ? sets.get(k).push(m) : sets.set(k, [m]); }
+    for (const L of sets.values()) { if (L.length < 2) continue; const q = new THREE.Mesh(join(L), L[0].material); q.castShadow = L[0].castShadow; q.receiveShadow = L[0].receiveShadow; q.raycast = () => {}; q.userData.ghost = true; p.add(q); for (const m of L) m.layers.set(1); }
+  }
 }

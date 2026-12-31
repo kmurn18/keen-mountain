@@ -25,13 +25,13 @@ export default G => {
 
   // ---- East: door back to the lounge, lockers
   const ld = door(E, 1.9, { w: 1.1, side: 1, color: '#a93a2c', sign: A.label('LOUNGE', { w: 512, h: 128, px: 96, bg: '#4a2f1c' }), behind: tex(64, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#6a4a30'); g.addColorStop(1, '#a5713f'); c.fillStyle = g; c.fillRect(0, 0, w, h); }) });
-  ld.leaf.rotation.y = 1.15; R.hot(ld, 'tolounge', () => G.go('loungeW'), 'wide');
-  const lo = group(E, -1.05, 0, 0), cw = .62, ch = .72, LM = metal('#4b7378', .55); box(lo, 4 * cw + .1, 3 * ch + .1, .46, mat('#2d4a4e', { metalness: .4 }), 0, 0, .2, .015);
-  let ldoor; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const x = (c - 1.5) * cw, y = .05 + r * ch, me = r === 1 && c === 2, g = group(lo, x - cw / 2 + .02, y, .435); if (me) { box(lo, cw - .05, ch - .05, .01, mat('#101a1c'), x, y + .02, .431); } const q = box(g, cw - .04, ch - .04, .025, me ? metal('#a93a2c', .5) : LM, cw / 2 - .02, .02, .012, .008); for (let i = 0; i < 3; i++) box(g, .24, .012, .004, mat('#16262a'), cw / 2 - .02, ch - .16 - i * .035, .026); if (!me) box(g, .02, .09, .02, steel(), cw - .1, ch * .4, .035, .005); pic(g, .1, .075, A.label(String(r * 4 + c + 1), { w: 128, h: 96, px: 76, bg: '#e6d9bd', fg: '#2c2622' }), cw / 2 - .02, ch - .08, .0265); if (me) ldoor = g; }
+  ld.leaf.rotation.y = 1.15; ld.open(true); R.hot(ld, 'tolounge', () => G.go('loungeW'), 'wide');
+  const lo = group(E, -1.05, 0, 0), cw = .62, ch = .72, LM = metal('#4b7378', .55); { const m = mat('#2d4a4e', { metalness: .4 }); box(lo, 4 * cw + .1, 3 * ch + .1, .04, m, 0, 0, 0); for (let i = 0; i < 5; i++) box(lo, .05, 3 * ch + .1, .44, m, (i - 2) * cw, 0, .21); for (let i = 0; i < 4; i++) box(lo, 4 * cw + .1, .05, .44, m, 0, i * ch + .025, .21); }
+  let ldoor; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const x = (c - 1.5) * cw, y = .05 + r * ch, me = r === 1 && c === 2, g = group(lo, x - cw / 2 + .02, y, .435); const q = box(g, cw - .04, ch - .04, .025, me ? metal('#a93a2c', .5) : LM, cw / 2 - .02, .02, .012, .008); for (let i = 0; i < 3; i++) box(g, .24, .012, .004, mat('#16262a'), cw / 2 - .02, ch - .16 - i * .035, .026); if (!me) box(g, .02, .09, .02, steel(), cw - .1, ch * .4, .035, .005); pic(g, .1, .075, A.label(String(r * 4 + c + 1), { w: 128, h: 96, px: 76, bg: '#e6d9bd', fg: '#2c2622' }), cw / 2 - .02, ch - .08, .0265); if (me) ldoor = g; }
   const pan = group(ldoor, cw / 2 - .02, .2, .028); box(pan, .46, .26, .03, metal('#3a3c40', .5), 0, -.03, .01, .01); const dig = Array.from({ length: 10 }, (_, i) => A.digit(i)); const wh = D.LOCKER.map((id, i) => { const g = group(pan, -.165 + i * .11, .055, .026); const q = face(g, .085, .105, dig, 0, 0, .012); box(g, .092, .115, .02, brass(), 0, -.0575, 0, .006); pic(g, .07, .07, tex(96, 96, (c, w) => A.skiPattern(c, D.SKIS.find(s => s.id === id), 0, 0, w, w)), 0, .118, .004); const b = pic(g, .07, .07, tex(96, 96, (c, w) => A.skiPattern(c, D.SKIS.find(s => s.id === id), 0, 0, w, w)), 0, .118, .003); hit(g, .108, .3, .05, 0, .04, .01);
     R.hot(g, 'lock' + i, () => { if (G.s.f.locker) return; G.s.lock[i] = (G.s.lock[i] + 1) % 10; G.sfx('dial'); if (D.LOCKER_CODE.every((n, k) => n === G.s.lock[k])) G.flag('locker'); G.commit(); }, 'locker'); return q; });
   R.go(ldoor, 'locker'); close('locker', 'E', [-.74, 1.16, 1.75], [-.74, 1.12, .43], 'shopE', 40);
-  const sh = group(lo, .31, .83, .33), shm = shovelModel(sh); shm.rotation.z = .42; shm.position.set(.19, -.02, .02); shm.scale.setScalar(.56); hit(sh, .5, .6, .14, 0, .28, .03);
+  const sh = group(lo, .31, .85, .24), shm = shovelModel(sh); shm.rotation.z = .42; shm.position.set(.19, -.02, .02); shm.scale.setScalar(.56); hit(sh, .5, .6, .14, 0, .28, .03);
   R.hot(sh, 'shovel', () => { if (!G.s.f.gotshovel) { G.s.f.gotshovel = 1; G.give('shovel'); G.commit(); } }, ['locker', 'shopE']);
   const bn = group(E, -.4, 0, 1.2); box(bn, 1.9, .07, .4, wood(OAK), -.4, .42, 0, .015); for (const s of [-1.1, .3]) box(bn, .07, .42, .34, wood(OAK), s, 0, 0, .01); for (const s of [-.95, -.76]) { box(bn, .13, .27, .15, mat('#2d6da8', { roughness: .4 }), s, .49, -.04, .04); box(bn, .13, .11, .3, mat('#2d6da8', { roughness: .4 }), s, .49, .03, .035); }
 
@@ -64,12 +64,12 @@ export default G => {
   R.hot(ra, 'radio', () => { G.s.radio = (G.s.radio + 1) % 4; const k = G.s.radio; G.sfx('radio', ['', 'static', 'waltz', 'numbers'][k]); G.say(['It clicks off.', 'Only static.', 'A waltz, very far away.', `A woman’s voice, patient: “${D.RADIO.join('… ')}…” and then again from the start.`][k]); G.commit(); }, 'radio');
   const reg = group(rs, .55, 1.01, 0); box(reg, .36, .16, .32, metal('#8a6a3a', .4), 0, 0, 0, .02); box(reg, .32, .2, .1, metal('#8a6a3a', .4), 0, .16, -.09, .03); for (let i = 0; i < 9; i++) cyl(reg, .014, .014, .02, mat('#efe4cb'), -.08 + (i % 3) * .08, .16, .03 + Math.floor(i / 3) * .04); 
   const clk = group(W, -2.6, 0, .3); for (let i = 0; i < 3; i++) { const k = skiModel(clk, D.SKIS[[2, 0, 4][i]], 1.75 - i * .1); k.position.set(-.3 + i * .26, 0, .05); k.rotation.set(-.14, 0, .03 * i); }
-  rug(sc, 0, .1, 2.8, 1.8, ['#24565d', '#e0cda4', '#a93a2c']);
+  rug(sc, 0, .1, 2.4, 1.5, ['#24565d', '#e0cda4', '#a93a2c']);
 
   R.on(s => {
     const f = s.f; skis.yellow.visible = !!f.skiin; wh.forEach((q, i) => q.set(s.lock[i])); ldoor.rotation.y = f.locker ? -1.9 : 0; sh.visible = !!f.locker && !f.gotshovel;
     wx.forEach((b, i) => { b.position.z = s.wax.includes(D.WAXES[i].id) || f.wax ? .002 : .025; }); cl.rotation.x = f.wax ? -1.35 : 0; inn.visible = !!f.wax; gg.visible = !f.gotgog; fg.visible = !f.gotfuse;
-    od.leaf.rotation.y = f.outopen ? 1.25 : 0; pile.visible = !!f.outopen && !f.dug; mk.visible = s.goggles; nd.position.x = .08 + s.radio * .045;
+    od.leaf.rotation.y = f.outopen ? 1.25 : 0; od.open(f.outopen); pile.visible = !!f.outopen && !f.dug; mk.visible = s.goggles; nd.position.x = .08 + s.radio * .045;
   });
   return R;
 };

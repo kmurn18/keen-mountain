@@ -56,7 +56,7 @@ export function skiPattern(c, s, x, y, w, h) {
   const st = w * .9;
   for (let Y = y - st; Y < y + h + st; Y += st) {
     if (s.pattern === 'chevron') { c.beginPath(); c.moveTo(x, Y + w * .4); c.lineTo(x + w / 2, Y); c.lineTo(x + w, Y + w * .4); c.stroke(); }
-    if (s.pattern === 'dots') ell(c, x + w / 2, Y, w * .2, w * .2);
+    if (s.pattern === 'dots') ell(c, x + w / 2, Y + w * .5, w * .22, w * .22);
     if (s.pattern === 'stripes') c.fillRect(x, Y, w, w * .24);
     if (s.pattern === 'zigzag') { c.beginPath(); c.moveTo(x + w * .2, Y); c.lineTo(x + w * .8, Y + st / 2); c.lineTo(x + w * .2, Y + st); c.stroke(); }
     if (s.pattern === 'cross') { c.beginPath(); c.moveTo(x + w * .2, Y); c.lineTo(x + w * .8, Y + w * .6); c.moveTo(x + w * .8, Y); c.lineTo(x + w * .2, Y + w * .6); c.stroke(); }
@@ -87,10 +87,12 @@ export const trailMap = () => tex(1024, 1200, (c, w, h) => {
   c.fillStyle = '#c2d3d8'; poly(c, [[0, 700], [180, 480], [330, 600], [520, 200], [700, 520], [820, 420], [1024, 690], [1024, 1200], [0, 1200]]); c.fill();
   c.fillStyle = '#f7fafa'; poly(c, [[60, 1200], [250, 700], [520, 200], [780, 690], [970, 1200]]); c.fill(); c.fillStyle = '#d7e3e6'; poly(c, [[520, 200], [780, 690], [970, 1200], [700, 1200], [610, 700]]); c.fill();
   const r = rng(5); pines(c, r, 26, 10, 180, 640, 980, 62, '#4c7470'); pines(c, r, 26, 850, 1015, 640, 980, 62, '#4c7470');
-  const top = { hare: 170, owl: 395, bear: 630, wolf: 855 }, end = { square: 170, circle: 395, diamond: 630, double: 855 }, bend = { hare: [820, 330], owl: [640, 90], bear: [210, 900], wolf: [560, 200] };
+  const top = { hare: 170, owl: 395, bear: 630, wolf: 855 }, end = { square: 170, circle: 395, diamond: 630, double: 855 }, X = [170, 395, 630, 855], Y = [395, 545, 690, 835, 985];
+  // The trails swap lanes like a braid, so every crossing is a clean X.
+  const lanes = [['hare', 'owl', 'bear', 'wolf'], ['owl', 'hare', 'wolf', 'bear'], ['owl', 'wolf', 'hare', 'bear'], ['wolf', 'owl', 'bear', 'hare'], ['square', 'circle', 'diamond', 'double'].map(s => Object.keys(D.TRAILS).find(a => D.TRAILS[a] === s))];
   for (const pass of [0, 1]) for (const a in top) {
-    const x0 = top[a], x1 = end[D.TRAILS[a]], [b0, b1] = bend[a];
-    c.beginPath(); c.moveTo(x0, 395); c.bezierCurveTo(b0, 620, b1, 760, x1, 985);
+    
+    c.beginPath(); lanes.forEach((row, i) => { const x = X[row.indexOf(a)], y = Y[i]; if (!i) return c.moveTo(x, y); const px = X[lanes[i - 1].indexOf(a)], k = (y - Y[i - 1]) * .36; c.bezierCurveTo(px, Y[i - 1] + k, x, y - k, x, y); });
     c.setLineDash(pass ? [26, 13] : []); c.lineCap = 'butt'; c.lineWidth = pass ? 9 : 19; c.strokeStyle = pass ? '#37474c' : '#f7fafa'; c.stroke(); c.setLineDash([]);
   }
   for (const a in top) { c.fillStyle = INK; ell(c, top[a], 325, 77, 77); c.fillStyle = '#f3ead2'; ell(c, top[a], 325, 69, 69); animal(c, a, top[a], 326, 98, INK, '#f3ead2'); }
@@ -137,7 +139,7 @@ export const panorama = () => tex(1400, 640, (c, w, h) => {
 });
 // A goggle-only mark: two animals between tally strokes.
 export const mark = i => tex(1024, 420, (c, w, h) => {
-  c.clearRect(0, 0, w, h); const col = '#fff3d0', r = rng(i + 2);
+  c.clearRect(0, 0, w, h); c.shadowColor = 'rgba(60,30,8,.95)'; c.shadowBlur = 16; const col = '#fff3d0', r = rng(i + 2);
   c.strokeStyle = col; c.lineWidth = 11; c.lineCap = 'round'; c.beginPath(); c.ellipse(w / 2, h / 2, w * .47, h * .44, 0, .15, 6.3); c.stroke();
   animal(c, D.SONG[i][0], 420, 210, 215, col, '#40290f'); animal(c, D.SONG[i][1], 730, 210, 215, col, '#40290f');
   for (let k = 0; k <= i; k++) { c.beginPath(); const x = 158 + (k - i / 2) * 34; c.moveTo(x, 145 + r() * 10); c.lineTo(x - 5, 278 + r() * 10); c.stroke(); }
@@ -155,7 +157,13 @@ export const chairSign = () => tex(900, 640, (c, w, h) => {
   c.fillStyle = TEAL; c.fillRect(0, 0, w, h); c.strokeStyle = '#f3ead2'; c.lineWidth = 8; c.strokeRect(24, 24, w - 48, h - 48);
   chairIcon(c, w / 2, 150, 150, '#f3ead2'); text(c, 'LAST CHAIR', w / 2, 300, 96, '#f3ead2'); text(c, `${D.LAST_CHAIR_BEFORE} minutes`, w / 2, 420, 88, '#f7c96a'); text(c, 'before sunset', w / 2, 515, 64, '#f3ead2');
 });
-export function chairIcon(c, x, y, s, col) { c.strokeStyle = col; c.lineWidth = s * .06; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x - s * .5, y - s * .5); c.lineTo(x + s * .5, y - s * .58); c.moveTo(x, y - s * .54); c.lineTo(x, y - s * .22); c.moveTo(x - s * .32, y + s * .26); c.lineTo(x - s * .32, y - s * .22); c.lineTo(x + s * .32, y - s * .22); c.lineTo(x + s * .32, y + s * .26); c.moveTo(x - s * .4, y + s * .26); c.lineTo(x + s * .4, y + s * .26); c.moveTo(x - s * .32, y + s * .04); c.lineTo(x + s * .32, y + s * .04); c.stroke(); }
+// Side view of a skier on a chairlift.
+export function chairIcon(c, x, y, s, col) {
+  const u = s / 100, L = (...p) => { c.beginPath(); c.moveTo(x + p[0] * u, y + p[1] * u); for (let i = 2; i < p.length; i += 2) c.lineTo(x + p[i] * u, y + p[i + 1] * u); c.stroke(); };
+  c.strokeStyle = c.fillStyle = col; c.lineCap = c.lineJoin = 'round'; c.lineWidth = 5 * u; L(-52, -34, 52, -62);
+  c.beginPath(); c.arc(x - 4 * u, y - 47 * u, 6 * u, 0, 7); c.fill(); L(-4, -47, -26, -32, -26, 24, 16, 24); L(-26, 4, 6, 4);
+  c.beginPath(); c.arc(x - 6 * u, y - 20 * u, 9 * u, 0, 7); c.fill(); c.lineWidth = 13 * u; L(-10, 0, -10, 13, 14, 13); c.lineWidth = 9 * u; L(15, 14, 17, 36); c.lineWidth = 5 * u; L(-2, 44, 44, 38, 50, 32);
+}
 export const waxChart = () => tex(900, 1000, (c, w, h) => {
   paper(c, w, h, '#efe6d0', 9); text(c, 'KEEN WAX', w / 2, 90, 92, RED); text(c, 'Match it to the day. °F', w / 2, 158, 38);
   const L = ['yellow', 'red', 'violet', 'blue', 'green'].map(i => D.WAXES.find(x => x.id === i));
@@ -198,9 +206,9 @@ export const starChart = () => canvas(1000, 1000, (c, w, h) => {
   text(c, 'I drew the lines. Count the lights yourself.', w / 2, 942, 36, '#efe0b2', 'Kalam');
 });
 export const skyField = () => tex(2048, 1200, (c, w, h) => {
-  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0b1631'); g.addColorStop(1, '#31507a'); c.fillStyle = g; c.fillRect(0, 0, w, h); const r = rng(31);
+  c.clearRect(0, 0, w, h); const r = rng(31);
   for (let i = 0; i < 520; i++) { c.fillStyle = `rgba(210,225,255,${.12 + r() * .3})`; const s = .8 + r() * 1.5; ell(c, r() * w, r() * h, s, s); }
-  for (const [a, x, y] of [['wolf', 380, 300], ['owl', 880, 640], ['bear', 1290, 260], ['hare', 1690, 610]]) figure(c, a, x, y, 330, { lines: 'rgba(190,210,245,.23)', lw: 3, stars: 1, r: 8 });
+  for (const [a, x, y] of [['wolf', 520, 330], ['owl', 860, 720], ['bear', 1230, 290], ['hare', 1550, 680]]) figure(c, a, x, y, 330, { lines: 'rgba(190,210,245,.23)', lw: 3, stars: 1, r: 8 });
 });
 export const label = (s, { w = 512, h = 128, px = 72, fg = '#f3ead2', bg = TEAL, f } = {}) => tex(w, h, c => { c.fillStyle = bg; c.fillRect(0, 0, w, h); s.split('\n').forEach((l, i, A) => text(c, l, w / 2, h / 2 + (i - (A.length - 1) / 2) * px * 1.1 + px * .06, px, fg, f)); });
 export const badge = (name, fg = '#f3ead2', bg = '#4a3322') => tex(256, 256, (c, w) => { c.fillStyle = bg; c.fillRect(0, 0, w, w); animal(c, name, 128, 130, 190, fg, bg); });

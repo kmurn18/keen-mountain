@@ -11,10 +11,10 @@ export function tower(p, x, y, z, h, sign, ry = 0) {
 export function chair(p, x, y, z, ry = 0) { const g = group(p, x, y, z, ry), M = metal('#3a4a4e', .45), W = wood('#b9543a'); rod(g, [0, 0, 0], [0, -1.15, -.28], .03, M); rod(g, [-.62, -1.15, -.28], [.62, -1.15, -.28], .028, M); for (const s of [-1, 1]) { rod(g, [s * .62, -1.15, -.28], [s * .62, -2.05, -.18], .025, M); rod(g, [s * .62, -2.05, -.18], [s * .62, -2.05, .34], .025, M); rod(g, [s * .62, -1.72, -.24], [s * .62, -1.72, .3], .022, M); } for (let i = 0; i < 4; i++) box(g, 1.2, .03, .115, W, 0, -2.04, -.1 + i * .13, .01); for (let i = 0; i < 3; i++) { const q = box(g, 1.2, .11, .03, W, 0, -1.92 + i * .16, -.235 - i * .018, .01); q.rotation.x = -.1; } return g; }
 
 export default G => {
-  const R = new Room('plaza', G, { w: 14, d: 14, h: 9, env: .55 }), { N, E, S, W } = R.walls, sc = R.scene, SN = mat('#f2f6f8', { roughness: 1 }); R.outdoor = true;
+  const R = new Room('plaza', G, { w: 14, d: 14, h: 9, env: .75 }), { N, E, S, W } = R.walls, sc = R.scene, SN = mat('#f2f6f8', { roughness: 1 }); R.outdoor = true;
   const dayS = skyDome(R, '#7fa9bf', '#bcd3dc', '#e9eff0', { k: 1.25 }), eveS = skyDome(R, '#1a2a55', '#5d6597', '#c98f92'); sc.fog = new THREE.Fog('#d9e5e9', 22, 150); R.clear = 0xd9e5e9;
-  const sunL = R.sun({ dir: [.55, .55, .5], color: '#ffe9cc', k: 2.3, spread: .035, size: 13 }); const skyL = R.sun({ dir: [0, 1, 0], color: '#cfe3f0', k: 1.15, spread: 1.1, size: 15, map: 1024 });
-  snowGround(sc, 120, 120, 4, .22, 6); R.exposure = .92;
+  const sunL = R.sun({ dir: [-.6, .66, -.22], color: '#ffe9cc', k: 2.3, spread: .035, size: 13 }); const skyL = R.sun({ dir: [0, 1, 0], color: '#cfe3f0', k: 1.15, spread: 1.1, size: 15, map: 1024 });
+  snowGround(sc, 120, 120, 4, .22, 6); R.exposure = .8;
   peak(sc, -8, -86, 46, 48, '#dfe8ec', { seed: 5 }); peak(sc, 30, -98, 44, 40, '#cfdde3', { seed: 8 }); peak(sc, -52, -80, 40, 34, '#d3e0e5', { seed: 11 }); peak(sc, 86, -30, 40, 34, '#d3e0e5', { seed: 2 }); peak(sc, 96, 30, 44, 30, '#cfdde3', { seed: 4 }); peak(sc, -90, 6, 48, 38, '#d8e3e8', { seed: 6 });
   const wide = (id, w, l, r, x = 0, d = 8.6, y = 1.7, ly = 1.9, fov = 52) => R.view(id, w, [x, y, d], [x, ly, 0], fov, { left: l, right: r });
   wide('plazaN', 'N', 'plazaW', 'plazaE', 0, 9.4, 1.7, 2.3, 54); wide('plazaE', 'E', 'plazaN', 'plazaS', 0, 8.6); wide('plazaS', 'S', 'plazaE', 'plazaW', 0, 11.2, 1.8, 2.9, 56); wide('plazaW', 'W', 'plazaS', 'plazaN', 0, 8.6);
@@ -45,7 +45,7 @@ export default G => {
 
   // ---- South: lodge front, shop door, forecast board
   const winT = ['#6f8d99', '#ffcc7a', '#1f2c3c'].map(k => tex(8, 8, c => { c.fillStyle = k; c.fillRect(0, 0, 8, 8); })); const F = facade(group(S, 0, 0, -.6)); const pd = door(S, 0, { w: 1.25, h: 2.2, side: 1, color: TEAL, frame: '#5a3a26', sign: A.label('SKI SHOP', { w: 640, h: 160, px: 112, bg: '#4a2f1c' }) }); pd.position.z = -.52; R.hot(pd, 'toshop', () => G.go('shopW'), 'plazaS');
-  const fb = framed(S, 1.75, 1.2, A.forecast(), 2.75, 1.42, -.28, wood(WALNUT), { f: .06, d: .08 }); for (const s of [-1, 1]) box(fb, .09, 1.5, .08, wood(WALNUT), s * .75, -1.5, -.02, .01); box(fb, 1.98, .1, .2, SN, 0, .68, .05, .04); R.go(fb, 'forecast'); close('forecast', 'S', [2.75, 1.5, 1.85], [2.75, 1.42, -.25], 'plazaS', 44);
+  const fb = framed(S, 1.75, 1.2, A.forecast(), 2.75, 1.42, -.28, wood(WALNUT), { f: .06, d: .08 }); for (const s of [-1, 1]) box(fb, .09, 1.5, .08, wood(WALNUT), s * .75, -1.5, -.08, .01); box(fb, 1.98, .1, .2, SN, 0, .68, .05, .04); R.go(fb, 'forecast'); close('forecast', 'S', [2.75, 1.5, 1.85], [2.75, 1.42, -.25], 'plazaS', 44);
   for (let i = 0; i < 4; i++) { const g = group(S, -3.6 + i * .5, 0, .0); rod(g, [0, 0, 0], [.03, 1.5, -.3], .02, mat(D.SKIS[i].color)); rod(g, [.1, 0, 0], [.1, 1.5, -.3], .02, mat(D.SKIS[i].color)); }
   for (const [x, z, s] of [[-7.4, 1, 2], [7.6, .4, 2.3], [-9, -2, 2.6], [9.6, -2.4, 2.8]]) pine(S, x, z, s);
 
@@ -53,7 +53,7 @@ export default G => {
   const bank = box(W, 7.2, 1.5, 1.5, SN, 1.2, -.35, .1, .55); const hill = peak(W, 1.5, -17, 17, 10, '#eaf1f4', { seed: 9, y: -.6 }); for (let i = 0; i < 9; i++) { const x = -2.6 + i * .95; box(W, .1, 1.5, .1, wood('#6b4a30'), x, .1, .95, .015); } for (const y of [.75, 1.25]) box(W, 7.9, .13, .05, wood('#7d583a'), 1.2, y, 1.02, .012);
   for (let i = 0; i < 4; i++) { const x = -.6 + i * 1.15 + (i % 2) * .2, c = i % 2 ? '#2d6da8' : '#c23b2e'; rod(W, [x, .8, -1.6 - i * .4], [x, 2.35 + i * .16, -1.6 - i * .4], .03, mat(c)); box(W, .42, .26, .015, mat(c), x + .22, 2.1 + i * .16, -1.6 - i * .4, .005); }
   const ps = pic(W, 1.5, .36, A.label('PRACTICE SLOPE', { w: 768, h: 184, px: 92, bg: '#4a2f1c' }), 3.4, 1.28, 1.1); R.hot(hit(W, 6.2, 1.9, .3, 1.6, 1.55, .8), 'slope', () => G.say('The snow is banked too high to see the tracks. You would need to look down from the lodge.'), 'plazaW');
-  const mk = mark(W, 2, 1.6, .15, .62, 1.13);
+  const mk = mark(N, 2, 15, -20, 11.5, -36); mk.material.fog = false; mk.material.depthTest = false;
   const sm = group(W, -3.4, 0, 1.9, .3); ball(sm, .52, SN, 0, .4, 0); ball(sm, .37, SN, 0, 1.08, 0); ball(sm, .26, SN, 0, 1.6, 0); cone(sm, .045, .28, mat('#e0762e'), 0, 0, 0).rotation.x = Math.PI / 2; sm.children.at(-1).position.set(0, 1.6, .36); for (const s of [-1, 1]) { ball(sm, .03, mat('#1d1d20'), s * .09, 1.68, .235); rod(sm, [s * .3, 1.15, 0], [s * .82, 1.5, .1], .02, wood('#5a3d28'), .012); } for (let i = 0; i < 3; i++) ball(sm, .032, mat('#1d1d20'), 0, .95 + i * .14, .36); const scf = torus(sm, .235, .06, fabric(RED), 0, 1.38, 0); scf.rotation.x = Math.PI / 2; cyl(sm, .2, .22, .24, mat('#2c3238'), 0, 1.78, 0); cyl(sm, .33, .33, .03, mat('#2c3238'), 0, 1.78, 0);
   R.hot(sm, 'snowman', () => G.say('Somebody gave it a good scarf.'), 'plazaW');
   const pt = A.pawTex(); for (let i = 0; i < 13; i++) { const t = i / 12, x = -2.2 + t * 5.2 + Math.sin(t * 5) * .3, z = 4.4 - t * 2.0; const q = pic(W, .17, .17, pt, x + (i % 2 ? .07 : -.07), .035, z + (i % 2 ? .06 : -.06), { alpha: true }); q.rotation.set(-Math.PI / 2, 0, -1.15); }
@@ -63,7 +63,7 @@ export default G => {
   for (const [x, z, s] of [[-5.6, -1.4, 2], [-7.2, .8, 1.8], [6.4, -1, 2.2], [7.6, 1.6, 1.8], [-3.6, -4, 2.4], [5.2, -5, 2.6]]) pine(W, x, z, s);
 
   R.on(s => { const f = s.f; pegs.forEach((k, i) => { k.position.x = s.pegs[i] ? .13 : -.13; }); dr.leaf.rotation.y = f.booth ? -1.2 : 0; mk.visible = s.goggles; mo.visible = !f.mound; hole.visible = !!f.mound; co.visible = !f.collar;
-    const eve = !!f.ridden; dayS.visible = !eve; eveS.visible = eve; sunL.intensity = eve ? .55 : 2.3; sunL.color.set(eve ? '#d9a0b0' : '#ffe9cc'); skyL.intensity = eve ? .8 : 1.15; skyL.color.set(eve ? '#8d9ee0' : '#cfe3f0'); sc.fog.color.set(eve ? '#7d7ea6' : '#d9e5e9'); sc.environmentIntensity = eve ? .25 : .55;
+    const eve = !!f.ridden; dayS.visible = !eve; eveS.visible = eve; sunL.intensity = eve ? .55 : 2.3; sunL.color.set(eve ? '#d9a0b0' : '#ffe9cc'); skyL.intensity = eve ? .8 : 1.15; skyL.color.set(eve ? '#8d9ee0' : '#cfe3f0'); sc.fog.color.set(eve ? '#7d7ea6' : '#d9e5e9'); sc.environmentIntensity = eve ? .28 : .75;
     F.win.forEach((q, i) => { const on = eve && D.WINDOWS.flat()[i]; q.material.map = on ? winT[1] : eve ? winT[2] : winT[0]; q.material.color.setScalar(on ? 1.9 : 1); q.material.needsUpdate = true; }); });
   function CREAM_() { return '#e6d9bd'; }
   return R;

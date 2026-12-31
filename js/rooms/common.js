@@ -9,10 +9,10 @@ export const WALNUT = '#6d4529', OAK = '#a8703f', PINE = '#c08a55', TEAL = '#245
 export function door(p, x, { w = 1.05, h = 2.15, color = TEAL, frame = WALNUT, side = -1, behind, sign, window: win } = {}) {
   const g = group(p, x, 0, 0), F = wood(frame);
   box(g, .13, h + .12, .16, F, -w / 2 - .06, 0, .06, .012); box(g, .13, h + .12, .16, F, w / 2 + .06, 0, .06, .012); box(g, w + .36, .15, .18, F, 0, h + .03, .07, .012);
-  const back = box(g, w, h, .02, mat('#0c1114'), 0, 0, .005); if (behind) { back.visible = false; g.behind = pic(g, w, h, behind, 0, h / 2, .012, { lit: true }); }
-  const leaf = group(g, side * w / 2, 0, .05), L = group(leaf, -side * w / 2, 0, 0), n = 5;
+  const back = box(g, w, h, .02, mat('#0c1114'), 0, 0, .005); if (behind) { g.behind = pic(g, w, h, behind, 0, h / 2, .012, { lit: true }); }
+  g.open = v => { back.visible = !(behind && v); if (g.behind) g.behind.visible = !!v; }; g.open(false); const leaf = group(g, side * w / 2, 0, .05), L = group(leaf, -side * w / 2, 0, 0), n = 5;
   for (let i = 0; i < n; i++) box(L, w / n - .008, h - .02, .05, wood(color), -w / 2 + (i + .5) * w / n, .01, 0, .008);
-  for (const y of [.35, h - .5]) box(L, w - .06, .13, .03, wood(color), 0, y, .035, .008);
+  for (const y of [.35, h - (win ? .24 : .5)]) box(L, w - .06, .13, .03, wood(color), 0, y, .035, .008);
   const kx = -side * w * .38; cyl(L, .045, .045, .012, brass(), 0, 0, 0).rotation.x = Math.PI / 2; L.children.at(-1).position.set(kx, 1.02, .032); ball(L, .036, brass(), kx, 1.02, .075); box(L, .012, .03, .004, mat('#17110d'), kx, .9, .028);
   if (win) { box(L, .44, .5, .02, F, 0, 1.35, .036, .01); pic(L, .36, .42, win, 0, 1.6, .048, { lit: true }); }
   if (sign) { box(g, w * .8, .24, .03, wood(frame), 0, h + .24, .05, .01); pic(g, w * .76, .2, sign, 0, h + .36, .068); }
@@ -38,10 +38,10 @@ export function snowGround(p, w, d, seed, amp = .12, flat = 3, col = '#eef3f5') 
 
 // Lodge front, 3 rows of 5 windows. Used in the plaza by day and through the telescope at night.
 export function facade(p, night) {
-  const g = group(p), W = 11, H = 7.4, L = planks(night ? '#5b4a40' : '#8a5a3a', 8, 40, 2.4), F = wood(night ? '#51443c' : '#5a3a26'), S = mat(night ? '#8fa6bb' : '#f2f6f8', { roughness: 1 });
+  const g = group(p), W = 11, H = 7.4, L = planks(night ? '#5b4a40' : '#b07a50', 8, 40, 2.4), F = wood(night ? '#51443c' : '#5a3a26'), S = mat(night ? '#8fa6bb' : '#f2f6f8', { roughness: 1 });
   box(g, W, H, .3, L, 0, 0, -.15); box(g, W + .3, .9, .5, stone(night ? '#5a6068' : '#9a9da0'), 0, 0, -.05, .04);
   const roof = [[-W / 2 - 1.1, H - .5], [0, H + 3.1], [W / 2 + 1.1, H - .5]];
-  shape(g, [[-W / 2, H], [W / 2, H], [0, H + 2.7]], .28, L, 0, 0, -.3);
+  shape(g, [[-W / 2, H], [W / 2, H], [W / 2, H + .1], [0, H + 3.02], [-W / 2, H + .1]], .28, L, 0, 0, -.3);
   for (const s of [-1, 1]) { const a = roof[1], b = s < 0 ? roof[0] : roof[2], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy); const q = box(g, len, .22, 1.7, F, 0, 0, 0); q.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, .3); q.rotation.z = Math.atan2(dy, dx) + (dx < 0 ? Math.PI : 0); const n = box(g, len + .1, .34, 1.8, S, 0, 0, 0, .12); n.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + .27, .3); n.rotation.z = q.rotation.z; }
   g.win = [];
   WINDOWS.forEach((row, r) => row.forEach((v, c) => { const x = (c - 2) * 2, y = 6.35 - r * 1.75, on = night && v; box(g, 1.02, 1.16, .1, F, x, y - .58, .03, .02); const q = pic(g, .82, .96, tex(8, 8, k => { k.fillStyle = on ? '#ffcc7a' : night ? '#1a2734' : '#6f8d99'; k.fillRect(0, 0, 8, 8); }), x, y, .09, { lit: true, k: on ? 1.9 : 1 }); box(g, .04, .96, .02, F, x, y - .48, .1); box(g, .82, .04, .02, F, x, y - .02, .1); box(g, 1.16, .1, .24, S, x, y - .64, .1, .04); g.win.push(q); }));

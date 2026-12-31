@@ -43,7 +43,7 @@ export default G => {
   const post = group(S, 4.4, 0, 2.2, -.15); box(post, .13, 2.6, .13, OW, 0, 0, 0, .015); [['LODGE', .3, 1], ['SUMMIT 9,140', 0, -1]].forEach(([t, z, d], i) => { const q = group(post, d * .35, 2.2 - i * .4, .08); box(q, 1.15, .3, .04, wood('#8a5a35'), 0, -.15, 0, .01); pic(q, 1.08, .25, A.label(t, { w: 768, h: 178, px: 96, bg: '#8a5a35' }), 0, 0, .023); });
 
   // ---- West: the open sky
-  const sky = pic(W, 118, 69, A.skyField(), 0, 38, -62, { lit: true, k: 1.25 }); sky.material.fog = false; sky.renderOrder = -1; R.go(sky, 'sky'); close('sky', 'W', [0, 1.7, 4], [0, 37.6, -62], 'summitW', 56, { snow: 0 });
+  const sky = pic(W, 118, 69, A.skyField(), 0, 38, -62, { lit: true, k: 1.5, alpha: true }); sky.lookAt(W.localToWorld(new THREE.Vector3(0, 1.7, 4))); sky.material.fog = false; sky.renderOrder = -1; R.go(sky, 'sky'); close('sky', 'W', [0, 1.7, 4], [0, 38, -62], 'summitW', 47, { snow: 0 });
   const rl = group(W, 0, 0, 1.2); for (let i = 0; i < 6; i++) box(rl, .1, 1.05, .1, OW, -3.2 + i * 1.28, 0, 0, .015); box(rl, 6.7, .1, .14, OW, 0, 1.02, 0, .015); box(rl, 6.6, .08, .05, OW, 0, .55, 0, .01); box(rl, 6.75, .07, .18, SN, 0, 1.12, 0, .03);
 
   R.on(s => { discs.forEach((q, i) => { q.material.map = ft[s.discs[i]]; q.material.needsUpdate = true; }); dr.leaf.rotation.y = s.f.hut ? -1.2 : 0; au.visible = !!s.f.rang; });

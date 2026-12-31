@@ -3,6 +3,7 @@ import { audio } from './audio.js';
 import { ITEMS } from './items.js';
 import { openSteps } from './hints.js';
 import { MELODY } from './data.js';
+import { bake } from './kit.js';
 import lounge from './rooms/lounge.js';
 import shop from './rooms/shop.js';
 import plaza from './rooms/plaza.js';
@@ -128,14 +129,22 @@ function epilogue() {
   try { localStorage.removeItem(KEY); } catch { /* private mode */ }
 }
 
+// Game states that between them move every movable part, so baking can tell what is fixed.
+const FLAGS = 'cabinet fire logged melted shopkey shopdoor skiin locker gotski key9 gotice gotmatch gotshovel outopen dug wax gotgog gotfuse clock liftkey booth fusein keyin power lift ridden hut switches gotchart box gothammer rang ended mound collar'.split(' ');
+function samples() {
+  const zero = [0, 1, 2, 3].map(() => [0, 0, 0, 0]), on = (f, o) => ({ ...blank(), ...o, f: Object.fromEntries(f.map(k => [k, 1])) });
+  const moved = { goggles: true, cab: [1, 1, 1, 1], lock: [5, 5, 5, 5], wax: ['red', 'green', 'yellow', 'blue', 'violet'], clock: [3, 40], pegs: Array(7).fill(1), tiles: zero, discs: [2, 2, 2, 2], sw: Array(15).fill(1), box: [4, 4, 4, 4], radio: 2 };
+  return [on([]), on([], moved), on(FLAGS, moved), ...FLAGS.map(k => on([k])), ...FLAGS.map(k => on(FLAGS.filter(x => x !== k), moved)), ...[0, 1, 2, 3].map(i => on([], { view: 'ride' + i })), on([])];
+}
+
 // ---- Boot
 function size() { const r = stage.getBoundingClientRect(); if (r.width && r.height) G.engine.resize(r.width, r.height); }
-function begin() { G.playing = true; $('title').classList.add('gone'); $('title').hidden = true; $('app').classList.add('on'); for (const r of Object.values(G.rooms)) r.refresh(); bar(); G.go(G.views[G.s.view] ? G.s.view : 'loungeN', true); }
+function begin() { G.playing = true; $('title').classList.add('gone'); $('title').hidden = true; $('app').classList.add('on'); for (const r of Object.values(G.rooms)) r.refresh(); bar(); if (G.s.f.rang) { G.s.view = 'bells'; G.s.f.ended = 0; } G.go(G.views[G.s.view] ? G.s.view : 'loungeN', true); if (G.s.f.rang) finale(); }
 async function boot() {
   try { G.engine = new Engine($('gl')); } catch { $('play').textContent = 'This game needs WebGL'; return; }
   await Promise.all(['400 20px Josefin', '700 20px Josefin', '400 20px Kalam'].map(f => document.fonts.load(f))).catch(() => {});
-  const q = new URLSearchParams(location.search); if (q.has('samples')) G.engine.samples = +q.get('samples');
-  for (const make of [plaza, lounge, shop, booth, summit, hut]) { for (const r of [].concat(make(G))) { G.rooms[r.id] = r; r.refresh(); } await new Promise(r => setTimeout(r)); }
+  const q = new URLSearchParams(location.search); if (q.has('samples')) G.engine.samples = +q.get('samples'); if (q.has('res')) G.engine.res = +q.get('res');
+  for (const make of [plaza, lounge, shop, booth, summit, hut]) { for (const r of [].concat(make(G))) { G.rooms[r.id] = r; if (!q.has('nobake')) bake(r, samples()); r.refresh(); } await new Promise(r => setTimeout(r)); }
   try { setMute(!!localStorage.getItem(KEY + '-mute')); } catch { /* private mode */ }
   new ResizeObserver(size).observe(stage); size();
   const saved = load(), sv = G.s.view; G.go('titleView', true); G.s.view = sv;
