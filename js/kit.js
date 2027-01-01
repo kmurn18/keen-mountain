@@ -103,7 +103,7 @@ export function framed(p, w, h, t, x, y, z, m, o = {}) {
 }
 export function hit(p, w, h, d, x = 0, y = 0, z = 0) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), once('hit', () => new THREE.MeshBasicMaterial({ visible: false })));
-  m.position.set(x, y, z); p.add(m); return m;
+  m.userData.hit = true; m.position.set(x, y, z); p.add(m); return m;
 }
 export const ghost = o => { o.traverse(q => { q.userData.ghost = true; }); return o; };
 export const noShadow = o => { o.traverse(q => { q.castShadow = false; }); return o; };

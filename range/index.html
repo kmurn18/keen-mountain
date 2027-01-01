@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RANGE</title>
+<meta name="description" content="A first-person escape game. A lonely ranch house in a spring thunderstorm.">
+<meta name="theme-color" content="#12161b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312161b'/%3E%3Cpath d='M18 3 8 18h7l-3 11 12-16h-8z' fill='%23e0a24a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="app">
+  <main id="stage" aria-label="Game view">
+    <canvas id="gl"></canvas>
+    <canvas id="snow" aria-hidden="true"></canvas>
+    <button class="nav" id="left" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+    <button class="nav" id="right" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+    <button class="nav" id="back" aria-label="Step back"><svg viewBox="0 0 24 24"><path d="m4 9 8 8 8-8"/></svg></button>
+    <p id="say" role="status" aria-live="polite"></p>
+  </main>
+  <aside id="bar">
+    <div id="tools">
+      <button id="hint" aria-label="Hint" title="Hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.2.9 2h5.4c0-.8.3-1.5.9-2A6 6 0 0 0 12 3Z"/></svg></button>
+      <button id="sound" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="off" d="m16.5 9.5 5 5m0-5-5 5"/></svg></button>
+      <button id="menu" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+    <div id="items" role="toolbar" aria-label="Items"></div>
+  </aside>
+</div>
+<div id="fade" aria-hidden="true"></div>
+<section id="title" class="cover">
+  <div class="brand"><h1>RANGE</h1><p>An escape game</p></div>
+  <div class="acts"><button id="play" disabled>Coming in out of the rain…</button><button id="fresh" class="quiet" hidden>Start over</button></div>
+</section>
+<div id="modal" class="cover" hidden><div class="card" role="dialog" aria-modal="true"></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

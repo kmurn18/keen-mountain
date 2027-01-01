@@ -1,0 +1,16 @@
+@font-face{font-family:Zilla;font-weight:400;src:url(fonts/zilla-slab-latin-400-normal.woff2)}
+@font-face{font-family:Zilla;font-weight:700;src:url(fonts/zilla-slab-latin-700-normal.woff2)}
+@font-face{font-family:Elite;src:url(fonts/special-elite-latin-400-normal.woff2)}
+@font-face{font-family:Caveat;font-weight:600;src:url(fonts/caveat-latin-600-normal.woff2)}
+@font-face{font-family:Hand;src:url(fonts/patrick-hand-latin-400-normal.woff2)}
+:root{--ink:#ebe3d0;--deep:#12161b;--pine:#2b343d;--gold:#e0a24a}
+html,body{font-family:Zilla,Georgia,serif;font-size:18px}
+#say{padding:10px 18px;background:rgba(12,15,19,.9)}
+#items button{background:#1f262d}#items button:hover{background:#2a333c}
+.acts button,.card .go{padding:13px 28px}
+.acts button:hover,.card .go:hover{background:#f2b964}
+#title{background:linear-gradient(rgba(8,11,15,.62),rgba(8,11,15,.05) 48%,rgba(8,11,15,.72))}
+h1{font-size:clamp(64px,17vw,210px);letter-spacing:.06em;margin-right:-.06em;color:#f0e6cf}
+.brand p{margin-top:4px}
+.card .hints li{padding:10px 16px}
+.card p{text-wrap:pretty}

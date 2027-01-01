@@ -33,12 +33,15 @@ export class Engine {
     });
     this.out = new THREE.ShaderMaterial({
       vertexShader: QUAD,
-      uniforms: { t: { value: null }, b: { value: null }, ex: { value: 1 }, tint: { value: new THREE.Vector3(1, 1, 1) }, gog: { value: 0 }, scope: { value: 0 }, asp: { value: 1.5 } },
-      fragmentShader: `uniform sampler2D t,b; uniform float ex,gog,scope,asp; uniform vec3 tint; varying vec2 u;
+      uniforms: { t: { value: null }, b: { value: null }, ex: { value: 1 }, tint: { value: new THREE.Vector3(1, 1, 1) }, gog: { value: 0 }, scope: { value: 0 }, asp: { value: 1.5 }, dark: { value: 0 }, beam: { value: new THREE.Vector3(.5, .5, 0) }, flash: { value: 0 } },
+      fragmentShader: `uniform sampler2D t,b; uniform float ex,gog,scope,asp,dark,flash; uniform vec3 tint,beam; varying vec2 u;
         vec3 tone(vec3 x){ x*=.62; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
         void main(){
           vec3 c=texture2D(t,u).rgb + texture2D(b,u).rgb*.55;
           c*=ex*tint;
+          if(dark>0.){ float d=length(vec2((u.x-beam.x)*max(asp,.9),u.y-beam.y)); float b=smoothstep(.37,.06,d)*.9+smoothstep(.62,.1,d)*.22+.07*smoothstep(.2,.24,d)*smoothstep(.3,.25,d);
+            c*=mix(vec3(.018,.024,.034),vec3(2.1,1.86,1.46),b*beam.z); }
+          if(flash>0.){ float l=dot(c,vec3(.3,.5,.2)); c=mix(c,vec3(l)*vec3(.85,1.02,1.3),flash*.55)*(1.+flash*1.5); }
           if(gog>0.){ float l=dot(c,vec3(.35,.5,.15)); c=mix(c,vec3(l)*vec3(1.35,.82,.42),.72); }
           c=tone(c);
           c=mix(c*12.92, 1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055, step(.0031308,c));
@@ -131,8 +134,14 @@ export class Engine {
     const o = this.out.uniforms;
     o.t.value = this.rtA.texture; o.b.value = this.rtC.texture; o.ex.value = (this.room.exposure || 1) * (this.view.ex || (this.view.close ? 1.42 : 1.22));
     o.scope.value = this.view.scope ? 1 : 0; o.asp.value = this.w / this.h; o.gog.value = this.goggles ? 1 : 0;
+    o.dark.value = this.dark ? 1 : 0; o.beam.value.set(this.bx ?? .5, this.by ?? .5, this.torch ? 1 : 0); o.flash.value = this.flash || 0;
     this.pass(this.out, null);
   }
+
+  // Torch and lightning only change the last pass, so the picture itself is not drawn again.
+  aim(x, y) { this.bx = x; this.by = 1 - y; this.touch(); }
+  lightning(v) { this.flash = v; this.touch(); }
+  touch() { if (this.raf || this.pr || !this.room || !this.rtS) return; this.pr = requestAnimationFrame(() => { this.pr = 0; this.present(); }); }
 
   // Ray hits under a point given in 0..1 stage coordinates, nearest first, visible things only.
   hits(x, y) {
