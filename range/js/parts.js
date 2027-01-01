@@ -10,13 +10,13 @@ const FL = -Math.PI / 2;
 export const reach = (w, h, fov = 38) => Math.max(h, w / 1.42) / 2 / Math.tan(fov * Math.PI / 360) * 1.1;
 export function note(R, wall, id, t, w, h, x, y, back, o = {}) {
   const p = o.on || R.walls[wall], q = pic(p, w, h, t, x, y, o.z ?? .02); q.rotation.z = o.tilt || 0;
-  const [vx, vy, vz] = o.at || [x, y, o.z ?? .02]; R.view(id, wall, [vx, vy, vz + reach(w, h)], [vx, vy, vz], 38, { back, close: true, ex: o.ex, paper: true });
+  const [vx, vy, vz] = o.at || [x, y, o.z ?? .02]; R.view(id, wall, [vx, vy, vz + reach(w, h)], [vx, vy, vz], 38, { fit: [w, h, reach(w, h)], back, close: true, ex: o.ex, paper: true });
   const c = o.grow ? hit(p, w * o.grow, h * o.grow, .03, x, y, (o.z ?? .02) + .01) : q; R.go(c, id, o.where); return q;
 }
 // The same, lying flat. x, y, z are in the wall's frame.
 export function flat(R, wall, id, t, w, h, x, y, z, back, o = {}) {
   const p = R.walls[wall], q = pic(p, w, h, t, x, y, z); q.rotation.set(FL, 0, o.tilt || 0); const d = reach(w, h);
-  R.view(id, wall, [x, y + d * .97, z + d * .22], [x, y, z], 38, { back, close: true, ex: o.ex, paper: true }); const c = hit(p, Math.max(.24, w * (o.grow || 1.1)), .1, Math.max(.24, h * (o.grow || 1.1)), x, y + .045, z); R.go(c, id, o.where); q.area = c; return q;
+  R.view(id, wall, [x, y + d * .97, z + d * .22], [x, y, z], 38, { fit: [w, h, d], back, close: true, ex: o.ex, paper: true }); const c = hit(p, Math.max(.24, w * (o.grow || 1.1)), .1, Math.max(.24, h * (o.grow || 1.1)), x, y + .045, z); R.go(c, id, o.where); q.area = c; return q;
 }
 // A row of wheels that step through pictures. `st` picks the array of positions out of the state.
 export function wheels(R, p, o) {

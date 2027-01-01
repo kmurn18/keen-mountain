@@ -88,6 +88,7 @@ export class Engine {
     const a = this.w / this.h, base = 1.5, c = this.camera;
     let t = Math.tan(this.view.fov * Math.PI / 360);
     if (a < base) t *= base / a;
+    if (this.view.fit) { const [w, h, d] = this.view.fit; t = Math.max(h, w / a) * .55 / d; } // a sheet of paper fills the screen whatever its shape
     c.fov = Math.atan(t) * 360 / Math.PI; c.aspect = a;
     c.clearViewOffset(); c.updateProjectionMatrix(); c.updateMatrixWorld();
   }
@@ -132,7 +133,7 @@ export class Engine {
     b.t.value = this.rtA.texture; b.cut.value = 1.15; b.d.value.set(1.6 / this.rtB.width, 0); this.pass(this.blur, this.rtB);
     b.t.value = this.rtB.texture; b.cut.value = 0; b.d.value.set(0, 1.6 / this.rtB.height); this.pass(this.blur, this.rtC);
     const o = this.out.uniforms;
-    o.t.value = this.rtA.texture; o.b.value = this.rtC.texture; o.ex.value = (this.room.exposure || 1) * (this.view.ex || (this.view.close ? 1.42 : 1.22));
+    o.t.value = this.rtA.texture; o.b.value = this.rtC.texture; o.ex.value = (this.room.exposure || 1) * (this.view.ex || (this.view.paper ? 1.75 : this.view.close ? 1.42 : 1.22));
     o.scope.value = this.view.scope ? 1 : 0; o.asp.value = this.w / this.h; o.gog.value = this.goggles ? 1 : 0;
     o.dark.value = this.dark ? 1 : 0; o.beam.value.set(this.bx ?? .5, this.by ?? .5, this.torch ? 1 : 0); o.flash.value = this.flash || 0;
     this.pass(this.out, null);

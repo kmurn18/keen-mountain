@@ -19,7 +19,7 @@ const G = window.__km = {
     this.s.view = id; this.view = v; this.room = v.room; v.enter?.(this.s); this.room.refresh();
     this.engine.goggles = this.s.goggles && this.playing && !v.scope; this.engine.show(v.room, v);
     if (!quiet) this.sfx(v.room.outdoor ? 'snowstep' : v.close ? 'click' : 'step');
-    audio.ambient(v.sound || cfg.ambient(this, v)); this.engine.dark = !!v.room.dark; this.engine.torch = !!this.s.torch; cfg.entered?.(this, v);
+    audio.ambient(v.sound || cfg.ambient(this, v)); this.engine.dark = !!v.room.dark; if (v.room.dark && v.close) this.engine.aim(.5, .48); this.engine.torch = !!this.s.torch; cfg.entered?.(this, v);
     nav(); hush(); snow.set(v.snow ?? (v.room.outdoor ? 1 : 0)); this.save();
   },
   say(t) { const p = $('say'); p.textContent = t; p.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(hush, 2200 + t.length * 55); },
@@ -88,8 +88,10 @@ function restart() { locked = false; G.s = blank(); G.sel = null; begin(); }
 const stage = $('stage'), at = e => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
 const live = h => !h.in || (h.in === 'wide' ? !G.view.close : h.in.includes(G.view.id));
 G.pick = (x, y) => { if (G.view.room.dark && !G.s.torch) return null; for (const h of G.engine.hits(x, y)) { for (let o = h.object; o; o = o.parent) for (const q of o.userData.hots || []) if (live(q)) return q; if (!h.object.userData.hit) return null; } return null; }; // an unseen click box with nothing to do here lets the click through
+// A fingertip is wider than some of the things in the rooms, so a tap that lands on nothing tries just around it.
+const tap = e => { const [x, y] = at(e), q = G.pick(x, y); if (q || e.pointerType === 'mouse') return q; const s = stage.getBoundingClientRect(); for (const r of [9, 18]) for (let a = 0; a < 8; a++) { const n = G.pick(x + Math.cos(a * Math.PI / 4) * r / s.width, y + Math.sin(a * Math.PI / 4) * r / s.height); if (n) return n; } return null; };
 $('gl').addEventListener('click', e => {
-  if (!G.playing || !$('modal').hidden || G.busy) return; if (G.view.onward && !cfg.pickOnward) return turn('back'); if (G.view.room.dark) G.engine.aim(...at(e)); const q = G.pick(...at(e)), had = G.sel;
+  if (!G.playing || !$('modal').hidden || G.busy) return; if (G.view.onward && !cfg.pickOnward) return turn('back'); if (G.view.room.dark) G.engine.aim(...at(e)); const q = tap(e), had = G.sel;
   if (q) { q.act(); if (had && G.sel === had) { G.sel = null; bar(); } } else if (had) { G.sel = null; bar(); } else hush();
 });
 $('gl').addEventListener('touchmove', e => { if (G.playing && G.view.room.dark) G.engine.aim(...at(e.touches[0])); }, { passive: true });

@@ -25,5 +25,6 @@ export const ITEMS = {
   wrench: { name: 'Wrench', build: () => wrenchModel(null), snap: { yaw: .3, pitch: .1 } },
   can: { name: 'Can of gasoline', build: () => canModel(null), snap: { yaw: .4, pitch: .25 } },
   battery: { name: 'Battery', build: () => batteryModel(null), snap: { yaw: .5, pitch: .5 } },
+  roadmap: { name: 'Township map', build: () => { const g = group(null), m = mat('#d9ceb0', { roughness: .9 }); for (let i = 0; i < 3; i++) { const q = box(g, .1, .2, .006, m, (i - 1) * .098, 0, 0, .001); q.rotation.y = i % 2 ? .5 : -.5; } pic(g, .09, .18, A.township(), 0, .1, .006).rotation.y = .5; return g; }, page: () => A.township().image, snap: { yaw: .2, pitch: .1 } },
   eye: { name: 'Glass eye', desc: 'Blue. It was in with the buttons.', build: () => eyeModel(null), snap: { yaw: 0, pitch: .1 } },
 };

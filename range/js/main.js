@@ -12,7 +12,7 @@ const blank = () => ({ view: 'parlorN', inv: [], f: {}, time: 0, hints: 0, n: {}
   dolls: {}, hold: null, fuse: [0, 0, 0, 0, 0], barn: [0, 0, 0, 0], cab: [0, 0, 0, 0], wires: [1, 1, 1, 1, 1, 1], gear: 1, choke: 0, pumps: 0, drive: null });
 
 // Game states that between them move every movable part, so baking can tell what is fixed.
-const FLAGS = 'desk gotbed piano gotcar call krng power drawer gottorch tin eye oven gotdoll cellar bed june clock gotcellar cells charged house gotstorm lid out barn cabinet gotwrench gotcan charger cardoor filled batt wired started gate gotgate notice mail keyin dollin wardrobe glove'.split(' ');
+const FLAGS = 'desk gotbed piano gotcar call krng power drawer gottorch tin eye oven gotdoll cellar bed june clock gotcellar cells charged house gotstorm lid out barn cabinet gotwrench gotcan charger cardoor filled batt wired started gate gotgate notice mail keyin dollin wardrobe glove gotmap'.split(' ');
 function samples() {
   const on = (f, o) => ({ ...blank(), ...o, f: Object.fromEntries(f.map(k => [k, 1])) });
   const moved = { torch: true, brand: [1, 1, 1, 1], radio: 3, start: [3, 20], stop: [5, 40], temp: 4, height: [2, 2, 2, 2], eclock: [9, 14], lamp: true, dolls: { walt: 'cellar', edith: 'kitchen', ray: 'june', june: 'barn' }, hold: 'walt', fuse: [1, 2, 3, 4, 5], barn: [3, 3, 3, 3], cab: [3, 3, 3, 3], wires: [2, 3, 4, 5, 6, 1], gear: 3, choke: 2, pumps: 1, drive: { p: [3, 4], h: 3, m: 7 } };
